@@ -1,0 +1,10 @@
+{% extends "styled_base.jinja2" %}
+
+{% block title %}{% trans %}Test email{% endtrans %}{% endblock %}
+
+{% block content %}
+<p>{% trans first_name=user.given_name %}Hello {{ first_name }},{% endtrans %}</p>
+<p>{% trans from_email=from_email %}This is a test email sent from {{ from_email }}. If you can read it, your email settings work.{% endtrans %}</p>
+
+<p>{% trans company_name=company_name %}Best regards, <br>Your {{ company_name }} Team{% endtrans %}</p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "styled_base.jinja2" %}
+
+
+{% block title %}{% trans %}Family Invitation{% endtrans %}{% endblock %}
+
+{% block content %}
+
+    <p>{% trans user_name=user.name %}Dear {{ user_name }},{% endtrans %}</p>
+
+    {% if as_dependent %}
+    <p>{% trans inviter_name=inviter_name %}{{ inviter_name }} has invited you to join their family as a child/dependent account.{% endtrans %}</p>
+    {% else %}
+    <p>{% trans inviter_name=inviter_name %}{{ inviter_name }} has invited you to join their family as a parent/guardian.{% endtrans %}</p>
+    {% endif %}
+
+    <p>{% trans %}Click the button below to confirm your email address and decide whether you want to join.{% endtrans %}</p>
+
+    <p style="text-align: center; margin: 32px 0;">
+  <a href="{{ join_link }}" style="background-color: #4F46E5; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 6px; font-size: 16px; font-weight: bold; display: inline-block;">{% trans %}View Invitation{% endtrans %}</a>
+</p>
+
+    <p>{% trans %}This link expires after a while and can only be used once. Nothing happens until you confirm.{% endtrans %}</p>
+    <p>{% trans %}If you weren't expecting this invitation, you can safely ignore this email.{% endtrans %}</p>
+
+    <p>{% trans company_name=company_name %}Best regards, <br>The {{ company_name }} Team{% endtrans %}</p>
+
+{% endblock %}

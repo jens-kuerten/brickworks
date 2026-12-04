@@ -1,0 +1,19 @@
+#: src/brickworks/email/templates/email/email_connector_test.jinja2:9
+#, python-format
+msgid "Best regards, <br>Your %(company_name)s Team"
+msgstr "Srdačan pozdrav, <br>Vaš %(company_name)s tim"
+
+#: src/brickworks/email/templates/email/email_connector_test.jinja2:6
+#, python-format
+msgid "Hello %(first_name)s,"
+msgstr "Zdravo %(first_name)s,"
+
+#: src/brickworks/email/templates/email/email_connector_test.jinja2:3
+msgid "Test email"
+msgstr "Probni email"
+
+#: src/brickworks/email/templates/email/email_connector_test.jinja2:7
+#, python-format
+msgid "This is a test email sent from %(from_email)s. If you can read it, your email settings work."
+msgstr "Ovo je probni email poslat sa adrese %(from_email)s. Ako ga možete pročitati, vaša podešavanja za email rade."
+

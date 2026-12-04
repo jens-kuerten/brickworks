@@ -1,0 +1,39 @@
+{% extends "base.jinja2" %}
+
+{% block style %}
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    color: #333333;
+    margin: 0;
+    padding: 0;
+}
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.header {
+    text-align: center;
+    padding: 20px 0;
+}
+.content {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 5px;
+}
+.footer {
+    text-align: center;
+    padding: 20px 0;
+    font-size: 12px;
+    color: #666666;
+}
+.footer a {
+    color: #0066cc;
+    text-decoration: none;
+}
+{% endblock %}
+
+{% block header %}
+    <a href="{{ website_url }}"><img src="{{ logo_url }}" alt="{{ company_name }}" style="max-width: 200px;"></a>
+{% endblock %}
