@@ -42,13 +42,14 @@ jobs:
       # Brickworks ships no migrations of its own (apps own them), so CI generates
       # a throwaway migration for the test bricks and applies it.
       BW_CONFIG_PATH: ${{ github.workspace }}/tests/bricks.py
-      BRICKWORKS_BASE_DIR: ${{ runner.temp }}/brickworks
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
       - name: Create database schema
         run: |
+          echo "BRICKWORKS_BASE_DIR=$RUNNER_TEMP/brickworks" >> "$GITHUB_ENV"
+          export BRICKWORKS_BASE_DIR="$RUNNER_TEMP/brickworks"
           mkdir -p "$BRICKWORKS_BASE_DIR/migrations"
           uv run mason db upgrade --message tests
       - run: uv run pytest -n 2 --cov=brickworks --cov-report=term
