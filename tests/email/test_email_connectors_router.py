@@ -15,7 +15,7 @@ from brickworks.email.schemas.email_connector_schemas import EmailConnectorSchem
 from brickworks.email.services.email_connector_service import EmailConnectorService
 from brickworks.email.transports.mailjet_transport import MailjetTransport
 from brickworks.email.transports.smtp_transport import SmtpTransport
-from tests.brickworks.common.util import create_test_tenant, create_testuser, get_auth_headers
+from tests.common.util import create_test_tenant, create_testuser, get_auth_headers
 
 SENDER = {"from_email": "office@tenant.example", "from_name": "Tenant Office"}
 SMTP_CREDENTIALS = {"host": "smtp.tenant.example", "username": "u", "password": "p"}

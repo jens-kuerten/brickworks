@@ -7,7 +7,7 @@ from brickworks.common.services.file_cleanup_service import MIN_AGE, cleanup_orp
 from brickworks.core import db
 from brickworks.core.signals import TimeChangedContext
 from brickworks.utils.timeutils import now_utc
-from tests.brickworks.common.util import create_test_tenant, create_testuser
+from tests.common.util import create_test_tenant, create_testuser
 
 OLD_ENOUGH = MIN_AGE + timedelta(hours=1)
 

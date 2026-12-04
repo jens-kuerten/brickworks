@@ -19,17 +19,12 @@ ROLE_EDITOR = Role(name="editor", description="Editor", inherits_roles=[ROLE_VIE
 ROLE_ADMIN = Role(name="admin", description="Admin", inherits_roles=[ROLE_EDITOR])
 ROLE_MODERATOR = Role(name="moderator", description="Moderator")
 ROLE_DEVELOPER = Role(name="developer", description="Developer")
-# UserModel.create() fires the USER_CREATED signal, which (once app.academy is loaded, as it
-# is anywhere in a full test run) assigns "student" via RoleService.assign_role() - it needs to
-# exist in this isolated registry too, or that assignment raises.
-ROLE_STUDENT = Role(name="student", description="Student")
 
 test_role_registry.register_role(ROLE_VIEWER)
 test_role_registry.register_role(ROLE_EDITOR)
 test_role_registry.register_role(ROLE_ADMIN)
 test_role_registry.register_role(ROLE_MODERATOR)
 test_role_registry.register_role(ROLE_DEVELOPER)
-test_role_registry.register_role(ROLE_STUDENT)
 
 
 async def create_test_user(role_names: list[str] | None = None) -> UserModel:

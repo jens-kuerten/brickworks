@@ -17,7 +17,7 @@ from brickworks.common.services.family_service import FamilyService
 from brickworks.common.services.role_service import RoleService
 from brickworks.core.exceptions import NotFoundException, RateLimitException
 from brickworks.utils.timeutils import now_utc
-from tests.brickworks.common.util import create_test_tenant, create_testuser, get_auth_headers
+from tests.common.util import create_test_tenant, create_testuser, get_auth_headers
 
 
 async def _enable_family_accounts(tenant_uuid: str) -> None:

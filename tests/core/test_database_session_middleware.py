@@ -13,7 +13,7 @@ from brickworks.common.models.configuration_model import ConfigurationModel
 from brickworks.common.models.tenant_model import TenantModel
 from brickworks.core.database_session import db
 from brickworks.core.env import settings
-from tests.brickworks.common.util import create_test_tenant
+from tests.common.util import create_test_tenant
 
 
 @pytest.fixture(autouse=True)

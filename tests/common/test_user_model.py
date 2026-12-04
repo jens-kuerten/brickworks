@@ -9,15 +9,10 @@ test_role_registry = RoleRegistry()
 ROLE_A = Role(name="role_a", description="Role A")
 ROLE_B = Role(name="role_b", description="Role B", inherits_roles=[ROLE_A])
 ROLE_C = Role(name="role_c", description="Role C", inherits_roles=[ROLE_B])
-# UserModel.create() fires the USER_CREATED signal, which (once app.academy is loaded, as it
-# is anywhere in a full test run) assigns "student" via RoleService.assign_role() - it needs to
-# exist in every isolated registry used below, or that assignment raises.
-ROLE_STUDENT = Role(name="student", description="Student")
 
 test_role_registry.register_role(ROLE_A)
 test_role_registry.register_role(ROLE_B)
 test_role_registry.register_role(ROLE_C)
-test_role_registry.register_role(ROLE_STUDENT)
 
 
 async def create_test_data() -> tuple[TenantModel, UserModel, UserModel, UserModel]:
@@ -47,18 +42,17 @@ class TestUserRoles:
         roles_user2 = await user2.get_effective_roles()
         roles_user3 = await user3.get_effective_roles()
 
-        # every user also gets "student" automatically (app.academy's USER_CREATED handler)
-        assert set(roles_user1) == {"role_a", "student"}
-        assert set(roles_user2) == {"role_a", "role_b", "student"}
-        assert set(roles_user3) == {"role_a", "role_b", "role_c", "student"}
+        assert set(roles_user1) == {"role_a"}
+        assert set(roles_user2) == {"role_a", "role_b"}
+        assert set(roles_user3) == {"role_a", "role_b", "role_c"}
 
         await RoleService.assign_role(user_uuid=user1.uuid, tenant_uuid=user1.tenant_uuid, role_name="role_b")
         roles_user1_updated = await user1.get_effective_roles()
-        assert set(roles_user1_updated) == {"role_a", "role_b", "student"}
+        assert set(roles_user1_updated) == {"role_a", "role_b"}
 
         await RoleService.remove_role(user_uuid=user1.uuid, tenant_uuid=user1.tenant_uuid, role_name="role_b")
         roles_user1_after_removal = await user1.get_effective_roles()
-        assert set(roles_user1_after_removal) == {"role_a", "student"}
+        assert set(roles_user1_after_removal) == {"role_a"}
 
     @mock.patch("brickworks.common.services.role_service.role_registry", test_role_registry)
     async def test_has_role(self) -> None:
@@ -86,7 +80,7 @@ class TestUserRoles:
         await RoleService.assign_role(user_uuid=user1.uuid, tenant_uuid=user1.tenant_uuid, role_name="role_a")
 
         roles_user1 = await user1.get_effective_roles()
-        assert set(roles_user1) == {"role_a", "student"}  # Should not duplicate roles
+        assert set(roles_user1) == {"role_a"}  # Should not duplicate roles
 
     @mock.patch("brickworks.common.services.role_service.role_registry", test_role_registry)
     async def test_removing_nonexistent_role_noop(self) -> None:
@@ -97,7 +91,7 @@ class TestUserRoles:
         await RoleService.remove_role(user_uuid=user1.uuid, tenant_uuid=user1.tenant_uuid, role_name="role_b")
 
         roles_user1 = await user1.get_effective_roles()
-        assert set(roles_user1) == {"role_a", "student"}  # Should remain unchanged
+        assert set(roles_user1) == {"role_a"}  # Should remain unchanged
 
     async def test_rebuild_flattened_roles(self) -> None:
         dynamic_registry = RoleRegistry()
@@ -114,7 +108,7 @@ class TestUserRoles:
             await RoleService.assign_role(user_uuid=user1.uuid, tenant_uuid=user1.tenant_uuid, role_name="role_y")
 
             roles_user1 = await user1.get_effective_roles()
-            assert set(roles_user1) == {"role_x", "role_y", "student"}
+            assert set(roles_user1) == {"role_x", "role_y"}
 
             # Now, modify the role registry to add a new inheritance
             role_z = Role(name="role_z", description="Role Z")
@@ -130,7 +124,7 @@ class TestUserRoles:
             await RoleService.rebuild_all_flattened_roles()
 
             updated_roles_user1 = await user1.get_effective_roles()
-            assert set(updated_roles_user1) == {"role_x", "role_y", "role_z", "student"}
+            assert set(updated_roles_user1) == {"role_x", "role_y", "role_z"}
 
     @mock.patch("brickworks.common.services.role_service.role_registry", test_role_registry)
     async def test_assign_invalid_role_raises(self) -> None:
@@ -156,7 +150,7 @@ class TestUserRoles:
             await RoleService.assign_role(user_uuid=user1.uuid, tenant_uuid=user1.tenant_uuid, role_name="temp_role")
 
             roles_before = await user1.get_effective_roles()
-            assert set(roles_before) == {"temp_role", "student"}
+            assert set(roles_before) == {"temp_role"}
 
         # Now registry doesn't have the role - rebuild should handle gracefully
         empty_registry = RoleRegistry()

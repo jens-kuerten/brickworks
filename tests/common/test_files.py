@@ -5,7 +5,7 @@ from httpx import AsyncClient
 from brickworks.common.models import ConfigurationModel
 from brickworks.common.schemas.file_schemas import CreateFileRequest, CreateFileResponse, ListFilesResponse
 from brickworks.common.services.role_service import RoleService
-from tests.brickworks.common.util import create_test_tenant, create_testuser, get_auth_headers
+from tests.common.util import create_test_tenant, create_testuser, get_auth_headers
 
 
 async def test_create_file_flow(client: AsyncClient) -> None:

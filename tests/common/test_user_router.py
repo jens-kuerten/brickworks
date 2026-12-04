@@ -3,7 +3,7 @@ from httpx import AsyncClient
 from brickworks.common.roles import ROLE_ADMIN, ROLE_DEPENDENT, ROLE_SUPERADMIN, ROLE_USER_VIEW
 from brickworks.common.schemas.user_schemas import UserListResponse, UserWithRolesSchema
 from brickworks.common.services.role_service import RoleService
-from tests.brickworks.common.util import create_test_tenant, create_testuser, get_auth_headers
+from tests.common.util import create_test_tenant, create_testuser, get_auth_headers
 
 
 async def test_list_users(client: AsyncClient) -> None:
@@ -143,7 +143,7 @@ async def test_assign_role_requires_permission(client: AsyncClient) -> None:
     target = await create_testuser(tenant_uuid=tenant_uuid, first_name="Target", last_name="User")
 
     response = await client.post(
-        f"/common/users/by-uuid/{target.uuid}/roles", json={"role_name": "teacher"}, headers=auth_headers
+        f"/common/users/by-uuid/{target.uuid}/roles", json={"role_name": "user_manager"}, headers=auth_headers
     )
     assert response.status_code == 403
 
@@ -156,13 +156,13 @@ async def test_assign_role_success(client: AsyncClient) -> None:
     target = await create_testuser(tenant_uuid=tenant_uuid, first_name="Target", last_name="User")
 
     response = await client.post(
-        f"/common/users/by-uuid/{target.uuid}/roles", json={"role_name": "teacher"}, headers=auth_headers
+        f"/common/users/by-uuid/{target.uuid}/roles", json={"role_name": "user_manager"}, headers=auth_headers
     )
     assert response.status_code == 200
     data = UserWithRolesSchema.model_validate(response.json())
-    assert "teacher" in data.assigned_roles
-    # teacher inherits booking_host, so the fixed inheritance shows up in effective_roles too
-    assert "booking_host" in data.effective_roles
+    assert "user_manager" in data.assigned_roles
+    # user_manager inherits user_update, so the fixed inheritance shows up in effective_roles too
+    assert "user_update" in data.effective_roles
 
 
 async def test_assign_role_unknown_role_returns_404(client: AsyncClient) -> None:
@@ -187,7 +187,7 @@ async def test_assign_role_is_idempotent(client: AsyncClient) -> None:
 
     for _ in range(2):
         response = await client.post(
-            f"/common/users/by-uuid/{target.uuid}/roles", json={"role_name": "teacher"}, headers=auth_headers
+            f"/common/users/by-uuid/{target.uuid}/roles", json={"role_name": "user_manager"}, headers=auth_headers
         )
         assert response.status_code == 200
 
@@ -230,9 +230,9 @@ async def test_remove_role_requires_permission(client: AsyncClient) -> None:
     user = await create_testuser(tenant_uuid=tenant_uuid)
     auth_headers = await get_auth_headers(user)
     target = await create_testuser(tenant_uuid=tenant_uuid, first_name="Target", last_name="User")
-    await RoleService.assign_role(user_uuid=target.uuid, tenant_uuid=tenant_uuid, role_name="teacher")
+    await RoleService.assign_role(user_uuid=target.uuid, tenant_uuid=tenant_uuid, role_name="user_manager")
 
-    response = await client.delete(f"/common/users/by-uuid/{target.uuid}/roles/teacher", headers=auth_headers)
+    response = await client.delete(f"/common/users/by-uuid/{target.uuid}/roles/user_manager", headers=auth_headers)
     assert response.status_code == 403
 
 
@@ -242,13 +242,13 @@ async def test_remove_role_success(client: AsyncClient) -> None:
     auth_headers = await get_auth_headers(user)
     await RoleService.assign_role(user_uuid=user.uuid, tenant_uuid=tenant_uuid, role_name=ROLE_ADMIN.name)
     target = await create_testuser(tenant_uuid=tenant_uuid, first_name="Target", last_name="User")
-    await RoleService.assign_role(user_uuid=target.uuid, tenant_uuid=tenant_uuid, role_name="teacher")
+    await RoleService.assign_role(user_uuid=target.uuid, tenant_uuid=tenant_uuid, role_name="user_manager")
 
-    response = await client.delete(f"/common/users/by-uuid/{target.uuid}/roles/teacher", headers=auth_headers)
+    response = await client.delete(f"/common/users/by-uuid/{target.uuid}/roles/user_manager", headers=auth_headers)
     assert response.status_code == 200
     data = UserWithRolesSchema.model_validate(response.json())
-    assert "teacher" not in data.assigned_roles
-    assert "booking_host" not in data.effective_roles
+    assert "user_manager" not in data.assigned_roles
+    assert "user_update" not in data.effective_roles
 
 
 async def test_remove_superadmin_role_requires_superadmin(client: AsyncClient) -> None:

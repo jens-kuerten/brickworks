@@ -6,7 +6,7 @@ from httpx import AsyncClient
 
 from brickworks.auth.schemas.auth_schemas import RegisterWithMagicLinkRequest, TokenRequest, TokenResponse
 from brickworks.common.models.user_model import UserModel
-from tests.brickworks.common.util import create_test_tenant, create_testuser
+from tests.common.util import create_test_tenant, create_testuser
 
 ORIGIN_HEADERS = {"origin": "https://example.com"}
 

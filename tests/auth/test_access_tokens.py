@@ -11,7 +11,7 @@ from brickworks.common.models.session_model import AuthSessionModel
 from brickworks.common.models.user_model import UserModel
 from brickworks.core.ratelimit import limits_storage
 from brickworks.utils.timeutils import now_utc
-from tests.brickworks.common.util import create_test_tenant, create_testuser
+from tests.common.util import create_test_tenant, create_testuser
 
 HEADERS = {"origin": "https://example.com"}
 

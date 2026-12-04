@@ -10,7 +10,7 @@ from brickworks.email.models.email_connector_model import EmailConnectorModel
 from brickworks.email.transports.base_transport import EmailSender
 from brickworks.email.transports.mailjet_transport import MailjetTransport, sender_is_validated
 from brickworks.email.transports.smtp_transport import SmtpTransport, _tls_kwargs
-from tests.brickworks.common.util import create_test_tenant
+from tests.common.util import create_test_tenant
 
 
 @pytest.fixture(autouse=True)

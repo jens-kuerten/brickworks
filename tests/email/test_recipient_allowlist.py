@@ -5,7 +5,7 @@ import pytest
 from brickworks.email import email as email_module
 from brickworks.email.email import is_recipient_allowed, send_email
 from brickworks.email.transports.smtp_transport import SmtpTransport
-from tests.brickworks.common.util import create_test_tenant
+from tests.common.util import create_test_tenant
 
 
 @pytest.fixture

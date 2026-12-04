@@ -1,3 +1,9 @@
+import os
+from pathlib import Path
+
+# Brickworks loads its brick configuration from BW_CONFIG_PATH (default: ./bricks.py).
+os.environ.setdefault("BW_CONFIG_PATH", str(Path(__file__).parent / "bricks.py"))
+
 from collections.abc import AsyncIterable
 from typing import Any
 from unittest.mock import AsyncMock, patch

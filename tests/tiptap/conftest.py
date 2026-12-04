@@ -1,8 +1,5 @@
-import json
-
 import pytest
 
-from app.crm.routes.public_form_router import _DEFAULT_CONFIRMATION_MESSAGE
 from brickworks.tiptap.schema import (
     BlockquoteNode,
     BoldMark,
@@ -31,9 +28,12 @@ from brickworks.tiptap.schema import (
 
 @pytest.fixture
 def default_confirmation_message() -> dict:
-    """The real fallback confirmation message from public_form_router.py, imported
-    directly so this fixture can never drift from the real default."""
-    return json.loads(_DEFAULT_CONFIRMATION_MESSAGE)
+    """A minimal real-world document: a single paragraph, as apps store e.g. a form's
+    fallback confirmation message."""
+    return {
+        "type": "doc",
+        "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Thank you for your submission."}]}],
+    }
 
 
 @pytest.fixture

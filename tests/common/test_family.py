@@ -11,7 +11,7 @@ from brickworks.common.services.configuration_service import ConfigurationServic
 from brickworks.common.services.family_service import FamilyService
 from brickworks.common.services.role_service import RoleService
 from brickworks.core.exceptions import NotFoundException
-from tests.brickworks.common.util import (
+from tests.common.util import (
     create_attached_dependent,
     create_test_tenant,
     create_testuser,

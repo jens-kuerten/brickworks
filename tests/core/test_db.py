@@ -2,7 +2,7 @@ from httpx import AsyncClient
 
 from brickworks.common.models.configuration_model import ConfigurationModel
 from brickworks.core.database_session import db
-from tests.brickworks.common.test_files import create_test_tenant
+from tests.common.test_files import create_test_tenant
 
 
 async def test_nested_transaction_rollback(client: AsyncClient) -> None:

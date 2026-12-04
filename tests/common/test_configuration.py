@@ -5,7 +5,7 @@ from httpx import AsyncClient
 from brickworks.common.schemas.configuration_schema import ConfigurationSchemaListResponse, ConfigurationUpdateRequest
 from brickworks.common.schemas.file_schemas import CreateFileRequest, CreateFileResponse, ListFilesResponse
 from brickworks.common.services.role_service import RoleService
-from tests.brickworks.common.util import create_test_tenant, create_testuser, get_auth_headers
+from tests.common.util import create_test_tenant, create_testuser, get_auth_headers
 
 
 async def test_update_company_logo_configuration(client: AsyncClient) -> None:
