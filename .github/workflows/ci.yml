@@ -58,6 +58,10 @@ jobs:
             chrislusf/seaweedfs server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
           timeout 90 sh -c 'until curl -s -o /dev/null http://127.0.0.1:8333; do sleep 1; done'
       - run: uv sync --locked
+      - name: Create S3 bucket
+        run: >-
+          uv run python -c "import asyncio; from brickworks.common.models.file_model import minio_client as c;
+          asyncio.run(c.make_bucket('$S3_BUCKET'))"
       - name: Create database schema
         run: |
           echo "BRICKWORKS_BASE_DIR=$RUNNER_TEMP/brickworks" >> "$GITHUB_ENV"
