@@ -8,13 +8,14 @@ from brickworks.common.role_registry import role_registry
 from brickworks.common.roles import ROLE_SUPERADMIN, ROLE_USER_MANAGER, ROLE_USER_UPDATE, ROLE_USER_VIEW
 from brickworks.common.schemas.user_schemas import (
     AssignRoleRequest,
+    CreateUserRequest,
     UpdateUserRequest,
     UserBaseSchema,
     UserListResponse,
     UserWithRolesSchema,
 )
 from brickworks.common.services.role_service import RoleService
-from brickworks.core.exceptions import NotFoundException
+from brickworks.core.exceptions import DuplicateException, NotFoundException
 from brickworks.utils.sqlalchemy import parse_order_by_string
 from brickworks.utils.timeutils import now_utc
 
@@ -143,6 +144,32 @@ async def update_user_by_uuid(
     await user_model.persist()
 
     return await _user_with_roles_schema(user_model)
+
+
+@r.post("/")
+async def create_user(
+    request: CreateUserRequest,
+    user: UserModel = Depends(get_current_user),
+) -> UserWithRolesSchema:
+    """
+    Create a user in the current tenant (e.g. when self-registration is off). Requires ROLE_USER_MANAGER.
+    The account has no password; the person logs in via magic link or OIDC with this email.
+    """
+    if not await user.has_role(ROLE_USER_MANAGER.name):
+        raise ForbiddenException("User does not have permission to create users.")
+    email = str(request.email)
+    if await UserModel.get_one_or_none(where=(UserModel.email == email), tenant_uuid=user.tenant_uuid):
+        raise DuplicateException("A user with this email already exists.")
+    new_user = await UserModel.create(
+        given_name=request.given_name,
+        family_name=request.family_name,
+        email=email,
+        locale=request.locale or user.locale,
+        tenant_uuid=user.tenant_uuid,
+        password=None,
+        email_verified=False,
+    )
+    return await _user_with_roles_schema(new_user)
 
 
 @r.post("/by-uuid/{user_uuid}/roles")

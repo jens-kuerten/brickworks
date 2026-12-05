@@ -6,6 +6,7 @@ from authlib.integrations.starlette_client import OAuth, StarletteOAuth2App
 from sqlalchemy import and_
 
 from brickworks.auth.models.account_model import AccountModel
+from brickworks.auth.services.registration_service import RegistrationService
 from brickworks.common.models.user_model import UserModel
 
 authlib_oauth = OAuth()
@@ -87,6 +88,8 @@ class OIDCProviderBase(ABC):
 
         user = await self.get_user_from_userinfo(userinfo=userinfo, tenant_uuid=tenant_uuid)
         if not user:
+            # raises RegistrationDisabledException: a first-time OIDC login is a self-registration
+            await RegistrationService.ensure_self_registration_enabled(tenant_uuid)
             user = await self.create_user_from_userinfo(userinfo=userinfo, tenant_uuid=tenant_uuid)
             await self.create_account_from_userinfo(user=user, id_token=id_token, tenant_uuid=tenant_uuid)
 

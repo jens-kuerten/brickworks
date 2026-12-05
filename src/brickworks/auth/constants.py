@@ -1,0 +1,1 @@
+SELF_REGISTRATION_CONFIG_KEY = "bw_self_registration_enabled"

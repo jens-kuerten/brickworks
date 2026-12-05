@@ -20,6 +20,7 @@ from brickworks.auth.schemas.auth_schemas import (
     VerifyEmailRequest,
 )
 from brickworks.auth.services.credential_service import CredentialService
+from brickworks.auth.services.registration_service import RegistrationService
 from brickworks.common.dependencies.user import get_client_ip, get_current_session, get_tenant
 from brickworks.common.exceptions import UnauthorizedException
 from brickworks.common.models.session_model import AuthSessionModel
@@ -182,6 +183,8 @@ async def register_user(
     if client_ip and not await limiter.hit(registration_limit_ip, f"ip:{client_ip}"):
         raise RateLimitException("Too many registration attempts from this IP. Please try again later.")
 
+    await RegistrationService.ensure_self_registration_enabled(tenant.uuid)
+
     if await UserModel.get_one_or_none(where=(UserModel.email == request.email), tenant_uuid=tenant.uuid):
         raise DuplicateException("A user with this email already exists.")
 
@@ -269,6 +272,10 @@ async def register_with_magic_link(
     user = await UserModel.get_one_or_none(where=(UserModel.email == request.email), tenant_uuid=tenant.uuid)
     is_new_user = user is None
     if not user:
+        if not await RegistrationService.is_self_registration_enabled(tenant.uuid):
+            # Behave like /request-magic-link for unknown emails: silently do nothing, so the
+            # response never reveals whether an account exists.
+            return {}
         user = await UserModel.create(
             given_name=request.given_name,
             family_name=request.family_name,

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import Field, StringConstraints
+from pydantic import EmailStr, Field, StringConstraints
 from pydantic_extra_types.timezone_name import TimeZoneName
 
 from brickworks.common.constants import LocaleEnum
@@ -33,6 +33,13 @@ class UpdateUserRequest(BaseSchema):
     family_name: Annotated[str, StringConstraints(min_length=1, max_length=100, strip_whitespace=True)] | None = None
     locale: LocaleEnum | None = None
     timezone_str: TimeZoneName | None = None
+
+
+class CreateUserRequest(BaseSchema):
+    given_name: Annotated[str, StringConstraints(min_length=1, max_length=100, strip_whitespace=True)]
+    family_name: Annotated[str, StringConstraints(min_length=1, max_length=100, strip_whitespace=True)]
+    email: EmailStr
+    locale: LocaleEnum | None = None
 
 
 class AssignRoleRequest(BaseSchema):

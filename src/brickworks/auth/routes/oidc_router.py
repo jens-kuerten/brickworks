@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import RedirectResponse
 from starlette.requests import Request
 
+from brickworks.auth.exceptions import RegistrationDisabledException
 from brickworks.auth.models import VerificationModel
 from brickworks.auth.oidc.providers import get_oidc_provider
 from brickworks.common.models.session_model import AuthSessionModel
@@ -83,6 +84,8 @@ async def redirect_oidc(request: Request, provider_name: str) -> Response:
         user = await oidc_provider.get_or_create_user_from_id_token(id_token=id_token, tenant_uuid=tenant_uuid)
 
         session = await AuthSessionModel.create(user_uuid=user.uuid, tenant_uuid=tenant_uuid)
+    except RegistrationDisabledException:
+        return RedirectResponse(url=add_query_param(redirect_uri, error="registration_disabled"))
     except OAuthError as error:
         logger.error(f"OAuthError: {error.error} - {error.description}")
         return RedirectResponse(url=add_query_param(redirect_uri, error="oauth_error"))

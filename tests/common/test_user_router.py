@@ -295,3 +295,33 @@ async def test_remove_role_rejects_family_managed_role(client: AsyncClient) -> N
         f"/common/users/by-uuid/{target.uuid}/roles/{ROLE_DEPENDENT.name}", headers=auth_headers
     )
     assert response.status_code == 403
+
+
+async def test_create_user_requires_user_manager(client: AsyncClient) -> None:
+    tenant_uuid = await create_test_tenant()
+    user = await create_testuser(tenant_uuid=tenant_uuid)
+    payload = {"given_name": "Sonja", "family_name": "Example", "email": "sonja@example.com"}
+
+    response = await client.post("/common/users/", json=payload, headers=await get_auth_headers(user))
+
+    assert response.status_code == 403
+
+
+async def test_admin_creates_user(client: AsyncClient) -> None:
+    tenant_uuid = await create_test_tenant()
+    admin = await create_testuser(tenant_uuid=tenant_uuid)
+    await RoleService.assign_role(user_uuid=admin.uuid, tenant_uuid=tenant_uuid, role_name=ROLE_ADMIN.name)
+    headers = await get_auth_headers(admin)
+    payload = {"given_name": "Sonja", "family_name": "Example", "email": "sonja@example.com"}
+
+    response = await client.post("/common/users/", json=payload, headers=headers)
+
+    assert response.status_code == 200
+    created = UserWithRolesSchema.model_validate(response.json())
+    assert created.email == "sonja@example.com"
+    assert created.tenant_uuid == tenant_uuid
+    assert created.assigned_roles == []
+
+    # the same email can't be created twice
+    response = await client.post("/common/users/", json=payload, headers=headers)
+    assert response.status_code == 409
