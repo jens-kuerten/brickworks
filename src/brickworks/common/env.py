@@ -23,7 +23,8 @@ class CommonSettings(BaseSettings):
     S3_TLS: bool = True
     S3_BUCKET: str = "brickworks-files"
     S3_PUBLIC_KEY_PREFIX: str = "public-"
-    S3_PUBLIC_BUCKET_URL: str = ""
+    S3_PUBLIC_BUCKET_URL: str = ""  # empty = private bucket: files are served through presigned download URLs
+    S3_DOWNLOAD_URL_EXPIRY_SECONDS: int = 3600  # validity of the download_url in file responses
 
     SUPERADMINS: list[str] = []  # List of emails that automatically get superadmin rights on user creation
     # lists need to be formatted as JSON arrays in the .env file, e.g. '["email@example.com"]'

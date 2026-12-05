@@ -43,7 +43,10 @@ class ConfigurationService:
                 if config_model.value
                 else None
             )
-            file_url = file_model.public_url if file_model else ""
+            file_url = ""
+            if file_model:
+                # private bucket: short-lived download URL (whoever may read the configuration may get the file)
+                file_url = file_model.public_url or await file_model.get_presigned_read_url()
 
         return ConfigurationSchema(
             uuid=config_model.uuid,

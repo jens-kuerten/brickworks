@@ -16,6 +16,18 @@ from brickworks.core.exceptions import NotFoundException
 file_router = r = APIRouter()
 
 
+async def _to_file_response(file_model: FileModel, user: UserModel, can_get: bool | None = None) -> FileResponse:
+    """FileResponse with a presigned download_url if the file is finalized and the user may get it."""
+    response = FileResponse.model_validate(file_model)
+    if not file_model.finalized:
+        return response
+    if can_get is None:
+        can_get = await file_model.get_parent_model_class().can_get(user, file_model)
+    if can_get:
+        response.download_url = await file_model.get_presigned_read_url()
+    return response
+
+
 @r.get("/by-uuid/{file_uuid}")
 async def get_file_metadata(file_uuid: str, user: UserModel = Depends(get_current_user)) -> FileResponse:
     """
@@ -43,7 +55,7 @@ async def get_file_metadata(file_uuid: str, user: UserModel = Depends(get_curren
     if not can_get:
         raise ForbiddenException("User does not have permission to access this file.")
 
-    return FileResponse.model_validate(file_model)
+    return await _to_file_response(file_model, user, can_get=True)
 
 
 @r.get("/by-parent/{parent_object_type}/{parent_object_uuid}")
@@ -87,8 +99,9 @@ async def get_files_by_parent(
         where=where,
         tenant_uuid=tenant_uuid,
     )
+    # can_list allows seeing the files, the download URL additionally needs can_get per file
     return ListFilesResponse(
-        items=[FileResponse.model_validate(file) for file in files], total=total, page=page, page_size=page_size
+        items=[await _to_file_response(file, user) for file in files], total=total, page=page, page_size=page_size
     )
 
 
@@ -160,7 +173,7 @@ async def finalize_file(file_uuid: str, user: UserModel = Depends(get_current_us
         raise ForbiddenException("File not found or user does not have permission to finalize this file.")
 
     await file_model.finalize()
-    return FileResponse.model_validate(file_model)
+    return await _to_file_response(file_model, user)
 
 
 @r.delete("/{file_uuid}")

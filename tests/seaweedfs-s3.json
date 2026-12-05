@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "brickworks-test",
+      "credentials": [{ "accessKey": "brickworks", "secretKey": "brickworks-test-secret" }],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    }
+  ]
+}

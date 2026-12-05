@@ -1,5 +1,7 @@
+import io
 import logging
 from collections.abc import Sequence
+from datetime import timedelta
 from functools import cache
 from uuid import uuid4
 
@@ -185,10 +187,67 @@ class FileModel(WithTenantBaseDBModel):
         await file_model.persist()
         return file_model
 
+    @classmethod
+    async def create_from_bytes(
+        cls,
+        data: bytes,
+        parent_object_type: str,
+        parent_object_uuid: str,
+        file_name: str,
+        content_type: str,
+        created_by_user_uuid: str,
+        tenant_uuid: str,
+        file_metadata: dict[str, str] | None = None,
+    ) -> "FileModel":
+        """
+        Store a file the backend produced itself (e.g. a processed image) and finalize it right away.
+        Permission checks are up to the caller. The parent's on_finalized is called as for uploads.
+        """
+        file_model = await cls.create(
+            parent_object_type=parent_object_type,
+            parent_object_uuid=parent_object_uuid,
+            file_name=file_name,
+            content_type=content_type,
+            size_in_bytes=len(data),
+            created_by_user_uuid=created_by_user_uuid,
+            tenant_uuid=tenant_uuid,
+            file_metadata=file_metadata,
+        )
+        await minio_client.put_object(
+            settings.S3_BUCKET, file_model.key, io.BytesIO(data), len(data), content_type=content_type
+        )
+        # if the transaction fails after this point, the object stays in storage without a database record
+        file_model.finalized = True
+        await file_model.persist()
+        await file_model.get_parent_model_class().on_finalized(file_model)
+        return file_model
+
     @hybrid_property
-    def public_url(self) -> str:
-        """The public URL for accessing the blob in S3 storage."""
+    def public_url(self) -> str | None:
+        """Permanent URL of the blob, only for public buckets (S3_PUBLIC_BUCKET_URL set); None otherwise."""
+        if not settings.S3_PUBLIC_BUCKET_URL:
+            return None
         return f"{settings.S3_PUBLIC_BUCKET_URL.rstrip('/')}/{self.key}"
+
+    async def get_presigned_read_url(self, expires: timedelta | None = None) -> str:
+        """
+        Short-lived URL to download the blob, works with private buckets.
+        Anyone who has the URL can download the file until it expires: only hand it to users who passed can_get
+        (or to a trusted service, e.g. an OCR API).
+        """
+        return await minio_client.presigned_get_object(
+            settings.S3_BUCKET,
+            self.key,
+            expires=expires or timedelta(seconds=settings.S3_DOWNLOAD_URL_EXPIRY_SECONDS),
+        )
+
+    async def read_bytes(self) -> bytes:
+        """Download the blob (for processing in the backend)."""
+        response = await minio_client.get_object(settings.S3_BUCKET, self.key)
+        try:
+            return await response.read()
+        finally:
+            response.release()
 
     async def get_presigned_write_url(self) -> str:
         """Get a presigned URL for uploading the blob to S3 storage."""

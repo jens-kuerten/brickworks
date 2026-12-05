@@ -3,7 +3,7 @@
 A modular, batteries-included backend framework built on FastAPI and SQLAlchemy (async, Postgres).
 
 Features are organised as *bricks*: auth (password, magic link, OIDC, family invitations, RBAC), tenancy,
-email (templated, localised, SMTP/Mailjet connectors), file storage (MinIO), cron, rich text (Tiptap), and the
+email (templated, localised, SMTP/Mailjet connectors), file storage (any S3-compatible service; private buckets with short-lived download URLs), cron, rich text (Tiptap), and the
 `mason` CLI.
 
 Invite-only apps: self-registration (registration form, passwordless registration, first-time OIDC login) is

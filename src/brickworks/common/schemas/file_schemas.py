@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from pydantic import Field
+
 from brickworks.core.schemas.base_schema import BaseSchema, PaginatedResponse
 
 
@@ -31,7 +33,14 @@ class FileResponse(BaseSchema):
     updated_at: datetime
     file_metadata: dict[str, str] | None = None
     content_field: str | None = None
-    public_url: str
+    public_url: str | None = Field(
+        default=None, description="Permanent URL, only when the bucket is public (S3_PUBLIC_BUCKET_URL is set)."
+    )
+    download_url: str | None = Field(
+        default=None,
+        description="Short-lived presigned download URL (S3_DOWNLOAD_URL_EXPIRY_SECONDS). Only set for finalized "
+        "files the requesting user may get (WithFilesMixin.can_get).",
+    )
 
 
 class ListFilesResponse(PaginatedResponse[FileResponse]):

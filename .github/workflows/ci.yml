@@ -39,12 +39,24 @@ jobs:
       DB_PASSWORD: postgres
       DB_NAME: postgres
       LOG_FORMAT: console
+      # SeaweedFS (S3-compatible, started below) for the storage round-trip tests
+      S3_HOST: 127.0.0.1:8333
+      S3_TLS: "false"
+      S3_ACCESS_KEY: brickworks
+      S3_SECRET_KEY: brickworks-test-secret
+      S3_BUCKET: brickworks-test
       # Brickworks ships no migrations of its own (apps own them), so CI generates
       # a throwaway migration for the test bricks and applies it.
       BW_CONFIG_PATH: ${{ github.workspace }}/tests/bricks.py
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
+      - name: Start SeaweedFS (S3)
+        run: |
+          docker run -d --name seaweedfs -p 8333:8333 \
+            -v "$GITHUB_WORKSPACE/tests/seaweedfs-s3.json:/etc/seaweedfs/s3.json:ro" \
+            chrislusf/seaweedfs server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
+          timeout 90 sh -c 'until curl -s -o /dev/null http://127.0.0.1:8333; do sleep 1; done'
       - run: uv sync --locked
       - name: Create database schema
         run: |
