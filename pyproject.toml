@@ -1,6 +1,6 @@
 [project]
 name = "brickworks"
-version = "0.1.0"
+version = "0.2.0"
 description = "Modular, batteries-included backend framework on FastAPI and SQLAlchemy"
 readme = "README.md"
 license = "MIT"
